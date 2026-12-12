@@ -50,7 +50,7 @@ export function Elapsed({ job, className }: { job: Pick<Job, "state" | "startedA
 
 function Duration({ ms }: { ms: number | null }) {
   if (!ms) return null;
-  return <span className="rounded-[5px] bg-ink/70 px-1 py-px font-mono text-[10px] leading-4 text-on-ink">{formatElapsed(ms).replace(" s", "s")}</span>;
+  return <span className="rounded-[5px] bg-media-overlay px-1 py-px font-mono text-[10px] leading-4 text-on-media">{formatElapsed(ms).replace(" s", "s")}</span>;
 }
 
 /** The 16:9 picture at the start of a row (R117). */
@@ -74,7 +74,7 @@ export function QueueTile({ job, className }: { job: JobItem; className?: string
         {first.kind === "video" && (
           <>
             <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex size-6 items-center justify-center rounded-full bg-ink/65 text-on-ink backdrop-blur-sm">
+              <span className="flex size-6 items-center justify-center rounded-full bg-media-overlay text-on-media backdrop-blur-sm">
                 <Play className="ml-px size-3" fill="currentColor" aria-hidden />
               </span>
             </span>
@@ -83,7 +83,7 @@ export function QueueTile({ job, className }: { job: JobItem; className?: string
             </span>
           </>
         )}
-        {media.length > 1 && <span className="absolute left-1 top-1 rounded-[5px] bg-ink/70 px-1 py-px text-[10px] font-semibold leading-4 text-on-ink">{formatNumber(media.length)}</span>}
+        {media.length > 1 && <span className="absolute left-1 top-1 rounded-[5px] bg-media-overlay px-1 py-px text-[10px] font-semibold leading-4 text-on-media">{formatNumber(media.length)}</span>}
       </span>
     );
   }
@@ -279,7 +279,7 @@ export function QuickPreview({ job, account, anchor, onEnter, onLeave }: { job: 
             ) : (
               <img src={thumbUrl(first.id)} alt="" decoding="async" className="size-full object-contain" data-preview="image" />
             )}
-            {media.length > 1 && <span className="absolute left-2 top-2 rounded-md bg-ink/70 px-1.5 py-0.5 text-xs font-semibold text-on-ink">{t("{n} tệp", { n: formatNumber(media.length) })}</span>}
+            {media.length > 1 && <span className="absolute left-2 top-2 rounded-md bg-media-overlay px-1.5 py-0.5 text-xs font-semibold text-on-media">{t("{n} tệp", { n: formatNumber(media.length) })}</span>}
           </div>
         )
       ) : answer ? (

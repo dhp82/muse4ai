@@ -72,12 +72,7 @@ const page = (locale: Locale, title: string, body: string, head = ""): string =>
   .ok { background: #6c5ce7; color: #fff; border: 1px solid #6c5ce7; }
   .no { background: #fff; color: #4a4f61; border: 1px solid #d5d9e6; }
   .warn { background: #fff7ed; border: 1px solid #fed7aa; color: #7c2d12; border-radius: 11px; padding: 10px 12px; font-size: 13.5px; margin: 14px 0 0; }
-  .foot { margin-top: 18px; padding-top: 12px; border-top: 1px solid #eef0f6; font-size: 12px; color: #9aa0b0; text-align: center; }
-  .mark { font-weight: 700; color: #6c5ce7; }
 </style></head><body><main class="card">${body}</main></body></html>`;
-
-const shell = (locale: Locale, title: string, inner: string, head = ""): string =>
-  page(locale, title, `${inner}<div class="foot"><span class="mark">Muse4AI</span> · Made by Andrew Babo</div>`, head);
 
 function consentHtml(locale: Locale, v: ConsentView, error: string | null, staffTicked = false): string {
   const title = tl(locale, "Kết nối {client} với Muse4AI", { client: v.clientName });
@@ -114,7 +109,7 @@ ${error ? `<div class="warn">${esc(error)}</div>` : ""}
   </div>
 </form>
 <p class="hint" style="margin-top:14px">${esc(tl(locale, "Muse4AI vẫn tự quyết định quyền theo cài đặt và chính sách của bạn; ứng dụng không vượt qua được điều đó."))}</p>`;
-  return shell(locale, title, body);
+  return page(locale, title, body);
 }
 
 /**
@@ -131,11 +126,11 @@ function returnHtml(locale: Locale, clientName: string, target: string): string 
 <p>${esc(tl(locale, "Đang quay về {client}…", { client: clientName }))}</p>
 <p class="hint">${esc(tl(locale, "Nếu trang không tự chuyển sau vài giây, hãy bấm Tiếp tục."))}</p>
 <div class="btns"><a class="ok" id="continue" href="${esc(target)}">${esc(tl(locale, "Tiếp tục"))}</a></div>`;
-  return shell(locale, title, body, `\n<meta http-equiv="refresh" content="0;url=${esc(target)}">`);
+  return page(locale, title, body, `\n<meta http-equiv="refresh" content="0;url=${esc(target)}">`);
 }
 
 function messageHtml(locale: Locale, title: string, text: string): string {
-  return shell(locale, title, `<div class="tag">Muse4AI · MCP</div><h1>${esc(title)}</h1><p>${esc(text)}</p>`);
+  return page(locale, title, `<div class="tag">Muse4AI · MCP</div><h1>${esc(title)}</h1><p>${esc(text)}</p>`);
 }
 
 export interface OAuthHttpDeps {

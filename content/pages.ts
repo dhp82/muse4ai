@@ -125,13 +125,13 @@ export const STATIC_PAGES: StaticPage[] = [
   {
     id: "about",
     path: "/about",
-    label: { en: "Andrew Babo", vi: "Andrew Babo" },
-    title: { en: "About Andrew Babo — Maker of Muse4AI", vi: "Về Andrew Babo — Người làm Muse4AI" },
+    label: { en: "About Muse4AI", vi: "Giới thiệu Muse4AI" },
+    title: { en: "About the Muse4AI Project", vi: "Giới thiệu dự án Muse4AI" },
     description: {
-      en: "Muse4AI is a free, non-commercial portfolio project designed and built by Andrew Babo. Why it exists and how it is made.",
-      vi: "Muse4AI là dự án portfolio miễn phí, phi thương mại do Andrew Babo thiết kế và xây dựng. Vì sao có dự án này và nó được làm thế nào.",
+      en: "Learn how Muse4AI, a free open-source desktop app, connects AI agents to Muse and keeps your work on your computer.",
+      vi: "Tìm hiểu vì sao có Muse4AI và cách ứng dụng mã nguồn mở miễn phí, phi thương mại này hoạt động.",
     },
-    jsonLd: ["Person", "BreadcrumbList"],
+    jsonLd: ["BreadcrumbList"],
     ogImage: true,
   },
   {

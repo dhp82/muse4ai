@@ -15,8 +15,7 @@
 AppId=MuseStudioSetup
 AppName=Muse4AI
 AppVersion={#AppVersion}
-AppPublisher=Andrew Babo
-AppCopyright=© 2026 Andrew Babo
+AppPublisher=Muse4AI
 DefaultDirName={localappdata}\Programs\Muse4AI
 CreateAppDir=no
 Uninstallable=no

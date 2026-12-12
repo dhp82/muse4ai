@@ -177,7 +177,7 @@ export const COMMANDS = {
   "library.get": z.object({ assetId: id }),
 
   "settings.set": z.object({
-    key: z.enum(["perAccountConcurrency", "globalConcurrency", "preSubmitRetries", "notifications", "launchAtLogin", "displayMode", "onboardingStep", "riskAccepted", "lastRoute", "closeToTrayExplained", "extendMaxSteps", "bridgeHttpEnabled", "concurrencyUiPages", "language", "updateCheck"]),
+    key: z.enum(["perAccountConcurrency", "globalConcurrency", "preSubmitRetries", "notifications", "launchAtLogin", "displayMode", "theme", "onboardingStep", "riskAccepted", "lastRoute", "closeToTrayExplained", "extendMaxSteps", "bridgeHttpEnabled", "concurrencyUiPages", "language", "updateCheck"]),
     value: z.union([z.number(), z.boolean(), z.string().max(300)]),
   }),
   "settings.pickLibraryDir": z.object({}),
@@ -313,6 +313,7 @@ export const SETTINGS_VALIDATORS: Record<string, z.ZodTypeAny> = {
   notifications: z.boolean(),
   launchAtLogin: z.boolean(),
   displayMode: z.enum(["auto", "full", "light", "solid"]),
+  theme: z.enum(["light", "dark"]),
   onboardingStep: z.number().int().min(0).max(4),
   riskAccepted: z.boolean(),
   lastRoute: z.string().max(300),

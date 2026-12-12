@@ -1,4 +1,4 @@
-import type { Author, Release } from "./types";
+import type { Release } from "./types";
 
 /**
  * Public origin used for canonical, hreflang, sitemap, og:image and the app's update manifest (R3-WEB.2, AC-WEB-01).
@@ -21,14 +21,6 @@ export const REPO = {
   /** Top-level folders a reader can open straight away. */
   folders: ["desktop", "content", "agent-kit", "scripts", "docs"],
 } as const;
-
-
-export const AUTHOR: Author = {
-  name: "Andrew Babo",
-  bio: null,
-  // Only profiles Andrew provides and that are live (R3-AUTHOR.2).
-  sameAs: [],
-};
 
 /** Newest first. `url = null` keeps the download page in "private beta" mode. */
 export const RELEASES: Release[] = [

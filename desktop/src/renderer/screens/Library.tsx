@@ -243,13 +243,13 @@ export function Library() {
                         )}
                       </button>
                       {a.kind === "video" && !a.missing && (
-                        <span className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-ink/70 px-1.5 py-0.5 text-xs text-on-ink">
+                        <span className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-media-overlay px-1.5 py-0.5 text-xs text-on-media">
                           <Play className="size-3" fill="currentColor" /> {a.durationMs ? formatElapsed(a.durationMs).replace(" s", "s") : ""}
                         </span>
                       )}
                       {a.favorite && <Heart className="pointer-events-none absolute right-2 top-2 size-4 text-danger-ink" fill="currentColor" aria-label={t("Yêu thích")} />}
                       {a.chainId && (
-                        <span className={cx("pointer-events-none absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-ink/70 px-1.5 py-0.5 text-xs text-on-ink")}>
+                        <span className={cx("pointer-events-none absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-media-overlay px-1.5 py-0.5 text-xs text-on-media")}>
                           <Layers className="size-3" aria-hidden />{" "}{t("Chuỗi · {chainCount} bản", { chainCount: formatNumber(a.chainCount ?? 1) })}
                         </span>
                       )}

@@ -8,6 +8,7 @@ import { buildMessage, THREAD_PATH_RE } from "../src/main/adapter/muse/selectors
 import { IpcDispatcher } from "../src/main/ipcHandlers";
 import { canWriteDir, isInside } from "../src/main/paths";
 import { crc32, makeZip } from "../src/main/zip";
+import { makeHarness } from "./helpers";
 
 describe("zip (diagnostics bundle)", () => {
   it("crc32 matches the standard check value", () => {
@@ -94,6 +95,24 @@ describe("IPC dispatcher (AC-SEC-02)", () => {
     expect(await make(false).dispatch("job.cancel", { jobId: "" })).toMatchObject({ ok: false, code: "invalid_input" });
     expect(await make(false).dispatch("proxy.testMany", { ids: [] })).toMatchObject({ ok: false, code: "invalid_input" });
     expect(await make(false).dispatch("proxy.removeMany", { ids: [] })).toMatchObject({ ok: false, code: "invalid_input" });
+  });
+
+  it("defaults to light and restores a valid theme saved through settings IPC", async () => {
+    const h = makeHarness();
+    try {
+      const dispatcher = new IpcDispatcher(h.coord, {} as never, {} as never, { testMode: false, log: noop });
+      expect(h.coord.settings().theme).toBe("light");
+      expect(await dispatcher.dispatch("settings.set", { key: "theme", value: "dark" })).toMatchObject({ ok: true, data: { theme: "dark" } });
+      expect(await dispatcher.dispatch("settings.set", { key: "theme", value: "sepia" })).toMatchObject({ ok: false });
+    } finally {
+      h.close();
+    }
+    const reopened = makeHarness({ dir: h.dir });
+    try {
+      expect(reopened.coord.settings().theme).toBe("dark");
+    } finally {
+      reopened.close();
+    }
   });
 });
 

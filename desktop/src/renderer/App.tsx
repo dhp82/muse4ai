@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import { getLocale, setLocale, type Locale } from "@shared/i18n";
 import type { Snapshot } from "@shared/types";
 import { Sidebar, SystemBanners, TitleBar, Toasts } from "./components/Chrome";
@@ -79,13 +79,15 @@ function useBoot() {
 
 function useDisplayMode() {
   const mode = useUi((s) => s.snap?.settings.displayMode ?? "auto");
+  const theme = useUi((s) => s.snap?.settings.theme ?? "light");
   const gpu = useUi((s) => s.snap?.engine.gpuCompositing ?? true);
   const transparency = useUi((s) => s.snap?.engine.osTransparency ?? true);
   const reducedMotion = useUi((s) => s.snap?.engine.osReducedMotion ?? false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const effective = !transparency ? "solid" : mode === "auto" ? (gpu ? "full" : "light") : mode;
     document.documentElement.dataset.glass = effective;
-  }, [mode, gpu, transparency]);
+    document.documentElement.dataset.theme = theme;
+  }, [mode, theme, gpu, transparency]);
   // AC-A11Y-03: Windows "Show animations" off → avatars stand still (styles.css html[data-motion="reduce"]).
   useEffect(() => {
     if (reducedMotion) document.documentElement.dataset.motion = "reduce";

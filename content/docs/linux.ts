@@ -80,7 +80,6 @@ export const DOCS_LINUX: DocArticle[] = [
           en: `**Settings › About** shows “experimental Linux build” and tells you when a newer version is out; on Linux the app does not install it by itself. To update, extract the new archive next to the old one, run its \`./install.sh\`, then delete the old folder.\n\n\`./uninstall.sh\` removes the menu entry, the command and the autostart entry of that copy. Your data is outside the folder and stays: \`${LX.dataDir}\` holds the store, logs, employees and the browser profiles of your Muse accounts; \`~/Pictures/Muse4AI\` holds the media library.\n\nClosing the window keeps the app running in the tray. On a desktop without a tray, such as plain GNOME, run \`./muse4ai\` again to bring the window back.`,
           vi: `**Cài đặt › Giới thiệu** ghi “bản Linux thử nghiệm” và báo khi có phiên bản mới; trên Linux app không tự cài bản mới. Muốn cập nhật, giải nén gói mới bên cạnh thư mục cũ, chạy \`./install.sh\` của gói mới rồi xoá thư mục cũ.\n\n\`./uninstall.sh\` gỡ mục trong trình đơn, lệnh và mục tự khởi động của bản đó. Dữ liệu nằm ngoài thư mục nên vẫn còn: \`${LX.dataDir}\` chứa kho dữ liệu, nhật ký, nhân viên và hồ sơ trình duyệt của các tài khoản Muse; \`~/Pictures/Muse4AI\` chứa thư viện media.\n\nĐóng cửa sổ thì app vẫn chạy ở khay hệ thống. Trên desktop không có khay, như GNOME gốc, chạy lại \`./muse4ai\` để hiện cửa sổ.`,
         },
-        shot: "linux-about",
       },
     ],
     success: {

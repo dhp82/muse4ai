@@ -121,8 +121,8 @@ export const DOCS_SETTINGS: DocArticle[] = [
       {
         title: { en: "Start with General", vi: "Bắt đầu từ Chung" },
         body: {
-          en: "Open Settings › General for language and the Library folder. English is the default; Vietnamese is also available.",
-          vi: "Mở Cài đặt › Chung để chọn ngôn ngữ và thư mục Thư viện. Mặc định là tiếng Anh; bạn cũng có thể chọn tiếng Việt.",
+          en: "Open Settings › General for language and the Library folder. Under Display, select Light or Dark. The app remembers your choice.",
+          vi: "Mở Cài đặt › Chung để chọn ngôn ngữ và thư mục Thư viện. Trong phần Hiển thị, chọn Sáng hoặc Tối. App lưu lựa chọn cho lần mở sau.",
         },
         shot: "settings-general",
       },
@@ -143,8 +143,8 @@ export const DOCS_SETTINGS: DocArticle[] = [
       {
         title: { en: "Find support information", vi: "Tìm thông tin hỗ trợ" },
         body: {
-          en: "Check Security for security settings, Diagnostics for an exportable diagnostics ZIP, and About for the installed version, maker, and acknowledgments.",
-          vi: "Xem Bảo mật để chỉnh bảo mật, Chẩn đoán để xuất ZIP chẩn đoán và Giới thiệu để xem phiên bản, tác giả cùng ghi nguồn.",
+          en: "Check Security for security settings, Diagnostics for an exportable diagnostics ZIP, and About for the installed version, updates, and open-source notices.",
+          vi: "Xem Bảo mật để chỉnh bảo mật, Chẩn đoán để xuất ZIP chẩn đoán và Giới thiệu để xem phiên bản, bản cập nhật và thông tin mã nguồn mở.",
         },
       },
     ],
@@ -198,7 +198,6 @@ export const DOCS_SETTINGS: DocArticle[] = [
           en: "Settings › About shows the version you use and an Updates card. When the app opens and every 12 hours it reads one small file on the Muse4AI website to see whether a newer version exists; it sends none of your data. Turn the switch off to stop checking, or press Check now at any time.",
           vi: "Cài đặt › Giới thiệu hiện phiên bản đang dùng và thẻ Cập nhật. Lúc mở app và mỗi 12 giờ, app đọc một tệp nhỏ trên website Muse4AI để biết có bản mới không; không gửi dữ liệu nào của bạn. Tắt công tắc nếu không muốn app kiểm tra, hoặc bấm Kiểm tra ngay bất cứ lúc nào.",
         },
-        shot: "settings-about",
       },
       {
         title: { en: "Update from inside the app", vi: "Cập nhật ngay trong app" },
@@ -338,8 +337,8 @@ export const DOCS_SETTINGS: DocArticle[] = [
       {
         title: { en: "Understand the project boundary", vi: "Hiểu ranh giới của dự án" },
         body: {
-          en: "The app does not send your jobs, files, keys, or sign-in sessions to Andrew Babo or the Muse4AI website. Its update check only downloads a small public file from the website (you can turn it off in Settings › About). Connecting an agent or enabling a tunnel introduces the separate providers you choose.",
-          vi: "App không gửi công việc, tệp, khoá hoặc phiên đăng nhập của bạn tới Andrew Babo hay website Muse4AI. Việc kiểm tra bản mới chỉ tải một tệp công khai nhỏ từ website (tắt được trong Cài đặt › Giới thiệu). Khi kết nối agent hoặc bật đường hầm, bạn sử dụng thêm các nhà cung cấp riêng do mình chọn.",
+          en: "The app does not send your jobs, files, keys, or sign-in sessions to the Muse4AI website. Its update check only downloads a small public file from the website (you can turn it off in Settings › About). Connecting an agent or enabling a tunnel introduces the separate providers you choose.",
+          vi: "App không gửi công việc, tệp, khoá hoặc phiên đăng nhập của bạn tới website Muse4AI. Việc kiểm tra bản mới chỉ tải một tệp công khai nhỏ từ website (tắt được trong Cài đặt › Giới thiệu). Khi kết nối agent hoặc bật đường hầm, bạn sử dụng thêm các nhà cung cấp riêng do mình chọn.",
         },
       },
       {

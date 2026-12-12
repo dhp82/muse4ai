@@ -79,11 +79,11 @@ function Media({ job, assets }: { job: JobItem; assets?: Asset[] }) {
           {a.kind === "video" && !a.missing && (
             <>
               <span className="absolute inset-0 flex items-center justify-center">
-                <span className="flex size-12 items-center justify-center rounded-full bg-ink/70 text-on-ink backdrop-blur-sm">
+                <span className="flex size-12 items-center justify-center rounded-full bg-media-overlay text-on-media backdrop-blur-sm">
                   <Play className="ml-0.5 size-5" fill="currentColor" />
                 </span>
               </span>
-              {a.durationMs ? <span className="absolute bottom-2 right-2 rounded-md bg-ink/70 px-1.5 py-0.5 font-mono text-xs text-on-ink">{formatElapsed(a.durationMs).replace(" s", "s")}</span> : null}
+              {a.durationMs ? <span className="absolute bottom-2 right-2 rounded-md bg-media-overlay px-1.5 py-0.5 font-mono text-xs text-on-media">{formatElapsed(a.durationMs).replace(" s", "s")}</span> : null}
             </>
           )}
         </button>

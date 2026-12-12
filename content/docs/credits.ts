@@ -17,8 +17,8 @@ export const DOCS_CREDITS: DocArticle[] = [
         vi: "Trang này giải thích ghi nguồn dự án, không phải hướng dẫn kết nối agent.",
       },
       {
-        en: `${FACTS.productName} is an independent project by Andrew Babo, not affiliated with or endorsed by Meta.`,
-        vi: `${FACTS.productName} là dự án độc lập của Andrew Babo, không liên kết với Meta và không được Meta bảo chứng.`,
+        en: `${FACTS.productName} is an independent project, not affiliated with or endorsed by Meta.`,
+        vi: `${FACTS.productName} là dự án độc lập, không liên kết với Meta và không được Meta bảo chứng.`,
       },
     ],
     steps: [

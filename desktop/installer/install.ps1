@@ -186,7 +186,7 @@ function Register-Uninstall([string]$version) {
   $values = [ordered]@{
     DisplayName          = $name
     DisplayVersion       = $version
-    Publisher            = 'Andrew Babo'
+    Publisher            = 'Muse4AI'
     DisplayIcon          = "$(Join-Path $appDir 'Muse4AI.exe'),0"
     InstallLocation      = $InstallRoot
     InstallDate          = (Get-Date).ToString('yyyyMMdd')

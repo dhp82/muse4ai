@@ -19,7 +19,6 @@ import { ApiSettings } from "./SettingsApi";
 import { UpdateCard, useUpdateDot } from "./SettingsUpdate";
 import { RunSettings } from "./Execution";
 import { LanguageSwitch } from "../components/LanguageSwitch";
-import { MakerCard } from "../components/MakerCredit";
 import { getLocale, t } from "@shared/i18n";
 import { CREDITS, pick } from "@content/index";
 
@@ -121,6 +120,14 @@ function General() {
         <p className="text-sm text-ink-2">{t("Đổi thư mục chỉ áp dụng cho tệp mới; tệp cũ giữ nguyên chỗ. Còn trống {diskFreeBytes}.", { diskFreeBytes: formatBytes(engine.diskFreeBytes ?? 0) })}</p>
       </Card>
       <Card title={t("Hiển thị")} sub={t("Đang dùng: {effective}", { effective })}>
+        <Row label={t("Màu giao diện")}>
+          <Segmented<SettingsT["theme"]>
+            label={t("Màu giao diện")}
+            value={s.theme}
+            onChange={(v) => void setSetting("theme", v)}
+            options={[{ value: "light", label: t("Sáng") }, { value: "dark", label: t("Tối") }]}
+          />
+        </Row>
         <Segmented
           label={t("Chế độ kính")}
           value={chosen}
@@ -355,7 +362,6 @@ function About() {
         </details>
         )}
       </UpdateCard>
-      <MakerCard />
       <Card title={t("Mã nguồn mở và ghi công")} sub={t("Danh sách đọc từ cùng nguồn với trang Mã mở trên website.")}>
         {/* Build 3.0 AC-APP-OSS-01: every credit used in the app, from the shared registry (no second hand-written list). */}
         <ul className="space-y-1.5 text-sm text-ink-2">

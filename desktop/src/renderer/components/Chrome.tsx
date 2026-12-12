@@ -8,7 +8,6 @@ import { dismissToast, setState, useUi } from "../lib/store";
 import { accountStatus, cx } from "../lib/ui";
 import { Avatar } from "./Avatar";
 import { LanguageSwitch, LanguageToggle } from "./LanguageSwitch";
-import { SidebarCredit } from "./MakerCredit";
 import { useOverlays } from "./Overlay";
 import { Button, IconButton } from "./ui";
 import { useUpdateDot } from "../screens/SettingsUpdate";
@@ -155,7 +154,6 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
           <LanguageSwitch origin="sidebar" />
         </div>
       )}
-      <SidebarCredit collapsed={collapsed} />
     </nav>
   );
 }

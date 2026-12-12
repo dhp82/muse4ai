@@ -411,6 +411,7 @@ export interface Settings {
   notifications: boolean;
   launchAtLogin: boolean;
   displayMode: DisplayMode | "auto";
+  theme: "light" | "dark";
   lastRoute: string;
   closeToTrayExplained: boolean;
   /** R23 — API off by default; these three persist across restarts. */

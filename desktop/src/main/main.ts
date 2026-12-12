@@ -13,7 +13,7 @@ import type { EventBatchItem } from "../shared/ipc";
 import { formatDateTime, formatNumber } from "../shared/format";
 import { getLocale, isLocale, resolveStartLocale, setLocale, t } from "../shared/i18n";
 import { registerSecret } from "../shared/redact";
-import type { CapabilityKey, JobKind } from "../shared/types";
+import type { CapabilityKey, JobKind, Settings } from "../shared/types";
 import type { AuthMeResponse } from "../shared/vibes";
 import { AccountManager } from "./accounts";
 import { ApiController } from "./api/controller";
@@ -231,6 +231,7 @@ async function boot(): Promise<void> {
   const core = new Promise<IpcDispatcher>((r) => (resolveCore = r));
   let coreReady = false;
   let mainWindow: BrowserWindow | null = null;
+  let windowTheme: Settings["theme"] = "light";
   const icon = resourcePath("icon.png");
   handleProtocols(path.join(__dirname, "..", "renderer"), {
     asset: async (id) => (await core, services.assetFile(id)),
@@ -349,7 +350,11 @@ async function boot(): Promise<void> {
   jobBus.setMaxListeners(0);
   const emit = (type: string, payload: unknown) => {
     if (type === "job" && payload) jobBus.emit("job", payload);
-    if (type === "settings" && payload) applyLocale((payload as { language?: unknown }).language);
+    if (type === "settings" && payload) {
+      const { language, theme } = payload as Settings;
+      applyLocale(language);
+      applyWindowTheme(theme);
+    }
     const p = payload as { id?: string; accountId?: string } | null;
     const key = type === "notice" ? `notice:${++noticeSeq}` : `${type}:${p?.id ?? p?.accountId ?? ""}`;
     pending.delete(key);
@@ -659,11 +664,25 @@ async function boot(): Promise<void> {
   // Show without taking focus (e.g. on a shared machine where other tools are working).
   const startInactive = process.argv.includes("--show-inactive");
 
+  function windowColors(theme: Settings["theme"]) {
+    return theme === "dark" ? { color: "#14171E", symbolColor: "#F2F4F8" } : { color: "#F6F3EC", symbolColor: "#1C1A17" };
+  }
+
+  function applyWindowTheme(theme: Settings["theme"]): void {
+    if (theme === windowTheme) return;
+    windowTheme = theme;
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    const colors = windowColors(theme);
+    mainWindow.setBackgroundColor(colors.color);
+    mainWindow.setTitleBarOverlay({ ...colors, height: 44 });
+  }
+
   function createWindow(): BrowserWindow {
     const state = readWindowState(paths.roaming);
     const wa = screen.getPrimaryDisplay().workAreaSize;
     const width = Math.min(state?.width ?? 1280, wa.width);
     const height = Math.min(state?.height ?? 820, wa.height);
+    const colors = windowColors(windowTheme);
     const w = new BrowserWindow({
       width: Math.max(1000, width),
       height: Math.max(680, height),
@@ -672,9 +691,9 @@ async function boot(): Promise<void> {
       show: false,
       title: BRAND.name,
       icon,
-      backgroundColor: "#F6F3EC",
+      backgroundColor: colors.color,
       titleBarStyle: "hidden",
-      titleBarOverlay: { color: "#F6F3EC", symbolColor: "#1C1A17", height: 44 },
+      titleBarOverlay: { ...colors, height: 44 },
       webPreferences: {
         preload: path.join(__dirname, "preload.cjs"),
         sandbox: true,
@@ -1054,6 +1073,7 @@ async function boot(): Promise<void> {
   const startLocale = resolveStartLocale(coord.hasStoredSetting("language") ? coord.settings().language : null, bootFileLocale);
   if (startLocale.persist) coord.setSetting("language", startLocale.locale);
   applyLocale(startLocale.locale);
+  applyWindowTheme(coord.settings().theme);
   await coord.init({ deferSessionChecks: true });
   employees.recover();
   tasks.recover();

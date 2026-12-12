@@ -30,7 +30,7 @@ describe("Windows Settings › Apps entry (AC-UNI-01)", () => {
     expect(reg).toContain(`URLInfoAbout         = '${SITE_URL}'`);
     expect(reg).toContain(`URLUpdateInfo        = '${SITE_URL}/download'`);
     expect(reg).toContain(`HelpLink             = '${REPO.issuesUrl}'`);
-    expect(reg).toContain("Publisher            = 'Andrew Babo'");
+    expect(reg).toContain("Publisher            = 'Muse4AI'");
     expect(reg).toMatch(/UninstallString\s+= .*-Gui/);
   });
 });

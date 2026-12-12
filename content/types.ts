@@ -293,12 +293,6 @@ export interface Release {
   linux?: ReleaseArchive;
 }
 
-export interface Author {
-  name: string;
-  bio: L | null;
-  sameAs: string[];
-}
-
 export interface GlossaryTerm {
   id: string;
   term: L;
@@ -307,7 +301,7 @@ export interface GlossaryTerm {
   definition: L;
 }
 
-export type JsonLdKind = "WebSite" | "SoftwareApplication" | "TechArticle" | "BreadcrumbList" | "Person";
+export type JsonLdKind = "WebSite" | "SoftwareApplication" | "TechArticle" | "BreadcrumbList";
 
 export type RouteKind = "home" | "page" | "hub" | "doc" | "agent" | "usecase";
 

@@ -55,6 +55,7 @@ export function defaultSettings(libraryDir: string): Settings {
     notifications: true,
     launchAtLogin: false,
     displayMode: "auto",
+    theme: "light",
     lastRoute: "/studio",
     closeToTrayExplained: false,
     apiEnabled: false,

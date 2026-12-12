@@ -34,10 +34,9 @@
   --color-neutral: #9a948a;
   --color-neutral-soft: rgb(154 148 138 / 0.16);
   --color-on-ink: #f7f4ee;
+  --color-media-overlay: rgb(26 24 20 / 0.78);
+  --color-on-media: #fff;
   --color-scrim: rgb(26 24 20 / 0.28);
-  /* Maker brand (Andrew Babo logo): bronze ink + gold, used only by the credit line and Settings › About. */
-  --color-brand: #4a2810;
-  --color-brand-gold: #d4922a;
 
   --radius-lg: 24px;
   --radius-md: 16px;
@@ -75,7 +74,57 @@
   --glass-blur: blur(28px) saturate(140%);
   --glass-border: rgb(255 255 255 / 0.85);
   --glass-outline: rgb(26 24 20 / 0.06);
+  --glass-card-light-bg: rgb(255 255 255 / 0.82);
+  --focus-halo: rgb(255 255 255 / 0.9);
+  --scroll-thumb: rgb(26 24 20 / 0.18);
+  --glow-upper-left: rgb(255 255 255 / 0.9);
+  --glow-upper-right: rgb(231 238 247 / 0.75);
+  --glow-lower: rgb(239 230 216 / 0.8);
+  --shimmer-highlight: rgb(255 255 255 / 0.75);
+  --shimmer-base: linear-gradient(135deg, #f3eee5, #ebe6f0 50%, #e9eef5);
   color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #14171e;
+  --color-canvas-deep: #101218;
+  --color-surface: #252a35;
+  --color-ink: #f2f4f8;
+  --color-ink-2: #c4cad6;
+  --color-ink-3: #a3adbf;
+  --color-line: rgb(234 240 255 / 0.12);
+  --color-line-strong: rgb(234 240 255 / 0.25);
+  --color-accent: #84a9ff;
+  --color-accent-soft: rgb(112 153 255 / 0.18);
+  --color-accent-ink: #a0bdff;
+  --color-ok: #72c9a0;
+  --color-ok-soft: rgb(94 202 150 / 0.16);
+  --color-ok-ink: #8bdab6;
+  --color-attention: #f2bb64;
+  --color-attention-soft: rgb(242 187 100 / 0.16);
+  --color-attention-ink: #ffd28c;
+  --color-danger: #fb918b;
+  --color-danger-soft: rgb(251 145 139 / 0.16);
+  --color-danger-ink: #ffaca6;
+  --color-neutral: #a1a8b7;
+  --color-neutral-soft: rgb(161 168 183 / 0.16);
+  --color-on-ink: #14171e;
+  --color-scrim: rgb(0 0 0 / 0.62);
+  --shadow-float: 0 12px 40px -12px rgb(0 0 0 / 0.38);
+  --shadow-pop: 0 24px 64px -16px rgb(0 0 0 / 0.58);
+  --glass-bg: rgb(35 40 52 / 0.76);
+  --glass-strong-bg: rgb(36 42 55 / 0.96);
+  --glass-border: rgb(234 240 255 / 0.12);
+  --glass-outline: rgb(0 0 0 / 0.24);
+  --glass-card-light-bg: #202530;
+  --focus-halo: #14171e;
+  --scroll-thumb: rgb(234 240 255 / 0.24);
+  --glow-upper-left: rgb(76 107 160 / 0.17);
+  --glow-upper-right: rgb(49 71 133 / 0.23);
+  --glow-lower: rgb(99 67 128 / 0.15);
+  --shimmer-highlight: rgb(166 186 229 / 0.15);
+  --shimmer-base: linear-gradient(135deg, #202734, #292839 50%, #242c3d);
 }
 
 /* R21 — light glass for machines without GPU compositing: blur only on chrome surfaces. */
@@ -83,8 +132,8 @@ html[data-glass="light"] {
   --glass-blur: blur(12px);
 }
 html[data-glass="solid"] {
-  --glass-bg: #fbf9f5;
-  --glass-strong-bg: #fbf9f5;
+  --glass-bg: var(--color-surface);
+  --glass-strong-bg: var(--color-surface);
   --glass-blur: none;
 }
 
@@ -119,9 +168,9 @@ textarea,
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(40% 50% at 12% 8%, rgb(255 255 255 / 0.9), transparent 70%),
-    radial-gradient(45% 55% at 88% 18%, rgb(231 238 247 / 0.75), transparent 70%),
-    radial-gradient(50% 60% at 70% 95%, rgb(239 230 216 / 0.8), transparent 70%);
+    radial-gradient(40% 50% at 12% 8%, var(--glow-upper-left), transparent 70%),
+    radial-gradient(45% 55% at 88% 18%, var(--glow-upper-right), transparent 70%),
+    radial-gradient(50% 60% at 70% 95%, var(--glow-lower), transparent 70%);
 }
 html[data-glass="solid"] .canvas-glow {
   display: none;
@@ -146,13 +195,7 @@ html[data-glass="solid"] .canvas-glow {
   box-shadow: 0 0 0 1px var(--glass-outline), 0 6px 24px -14px rgb(26 24 20 / 0.14);
 }
 html[data-glass="light"] .glass-card {
-  background: rgb(255 255 255 / 0.82);
-}
-/* Settings › About maker panel: warm ivory with a faint gold glow behind the logo. */
-@utility brand-panel {
-  background:
-    radial-gradient(60% 70% at 50% 42%, color-mix(in oklab, var(--color-brand-gold) 10%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in oklab, var(--color-surface) 70%, white), var(--color-canvas));
+  background: var(--glass-card-light-bg);
 }
 @utility drag {
   -webkit-app-region: drag;
@@ -161,18 +204,18 @@ html[data-glass="light"] .glass-card {
   -webkit-app-region: no-drag;
 }
 @utility shimmer-bg {
-  background: linear-gradient(100deg, rgb(255 255 255 / 0) 20%, rgb(255 255 255 / 0.75) 50%, rgb(255 255 255 / 0) 80%), linear-gradient(135deg, #f3eee5, #ebe6f0 50%, #e9eef5);
+  background: linear-gradient(100deg, transparent 20%, var(--shimmer-highlight) 50%, transparent 80%), var(--shimmer-base);
   background-size: 200% 100%, 100% 100%;
   animation: var(--animate-shimmer);
 }
 
-/* Focus ring: 2px accent + 2px white halo so it reads on glass (AC-A11Y-01).
+/* Focus ring: 2px accent + a contrasting halo so it reads on glass (AC-A11Y-01).
    In the base layer so a component can replace it (the composer rings its whole pill instead). */
 @layer base {
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-    box-shadow: 0 0 0 4px rgb(255 255 255 / 0.9);
+    box-shadow: 0 0 0 4px var(--focus-halo);
     border-radius: 8px;
   }
 }
@@ -182,7 +225,7 @@ html[data-glass="light"] .glass-card {
   .scroll-area {
     overflow: auto;
     scrollbar-width: thin;
-    scrollbar-color: rgb(26 24 20 / 0.18) transparent;
+    scrollbar-color: var(--scroll-thumb) transparent;
   }
 }
 .scroll-area::-webkit-scrollbar {
@@ -190,7 +233,7 @@ html[data-glass="light"] .glass-card {
   height: 10px;
 }
 .scroll-area::-webkit-scrollbar-thumb {
-  background: rgb(26 24 20 / 0.16);
+  background: var(--scroll-thumb);
   border-radius: 999px;
   border: 3px solid transparent;
   background-clip: content-box;

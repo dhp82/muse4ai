@@ -482,8 +482,8 @@ export const WORKFORCE = {
     {
       q: l("Is this an official Meta or Muse product?", "Đây có phải sản phẩm chính thức của Meta hay Muse không?"),
       a: l(
-        "No. Muse4AI is an independent, non-commercial research project by Andrew Babo. It works with your own Muse account, and following Muse's terms is your responsibility.",
-        "Không. Muse4AI là dự án nghiên cứu độc lập, phi thương mại của Andrew Babo. App dùng tài khoản Muse của chính bạn, và bạn tự chịu trách nhiệm tuân theo điều khoản của Muse.",
+        "No. Muse4AI is an independent, non-commercial research project. It works with your own Muse account, and following Muse's terms is your responsibility.",
+        "Không. Muse4AI là dự án nghiên cứu độc lập, phi thương mại. App dùng tài khoản Muse của chính bạn, và bạn tự chịu trách nhiệm tuân theo điều khoản của Muse.",
       ),
     },
     {

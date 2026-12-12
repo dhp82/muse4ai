@@ -130,7 +130,7 @@ export function ChainCard({ chain, compact }: { chain: ExtendChain; compact?: bo
       <button type="button" onClick={() => openChain(chain.id)} className={cx("relative shrink-0 overflow-hidden rounded-[12px] bg-canvas-deep ring-1 ring-line", compact ? "h-16 w-24" : "h-[72px] w-32")} aria-label={t("Mở chi tiết chuỗi")}>
         <img src={thumbUrl(thumb)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className="flex size-7 items-center justify-center rounded-full bg-ink/70 text-on-ink">
+          <span className="flex size-7 items-center justify-center rounded-full bg-media-overlay text-on-media">
             <ArrowRightToLine className="size-3.5" aria-hidden />
           </span>
         </span>

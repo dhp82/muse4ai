@@ -41,8 +41,7 @@ export const UI = {
     agents: l("AI agents", "AI agent"),
     project: l("Project", "Dự án"),
     allAgents: l("All agents", "Tất cả agent"),
-    madeBy: l("Made by Andrew Babo", "Made by Andrew Babo"),
-    portfolio: l("Free, non-commercial portfolio project.", "Dự án portfolio miễn phí, phi thương mại."),
+    portfolio: l("Free, non-commercial open-source project.", "Dự án mã nguồn mở miễn phí, phi thương mại."),
     disclaimer: l(
       "Muse4AI is independent and not affiliated with Meta, Muse or any AI agent maker. Product names belong to their owners.",
       "Muse4AI là dự án độc lập, không liên kết với Meta, Muse hay hãng AI agent nào. Tên sản phẩm thuộc về chủ sở hữu.",
@@ -262,7 +261,7 @@ export const HOME = {
     l("One employee works on one Muse account at a time, and the app runs while your computer is on. Your team is as large as the Muse accounts you own.", "Một nhân viên làm việc trên một tài khoản Muse tại một thời điểm, và app chạy khi máy bạn đang bật. Đội của bạn lớn tới đâu tuỳ số tài khoản Muse bạn có."),
     l("Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux build is experimental.", "Muse4AI 2.0 đang ở bản beta công khai. Bản Windows đã kiểm với Muse thật; bản Linux là bản thử nghiệm."),
     l("Muse decides limits, verification and regions. The app pauses and tells you; it does not work around them.", "Muse quyết định hạn mức, xác minh và vùng hỗ trợ. App dừng lại và báo cho bạn, không tìm cách né."),
-    l("Everything stays on your PC. The app has no Muse4AI account and sends nothing to its maker.", "Mọi thứ nằm trên máy bạn. App không có tài khoản Muse4AI và không gửi gì cho người làm ra nó."),
+    l("Data is stored on your PC. The app has no Muse4AI account.", "Dữ liệu được lưu trên máy bạn. App không có tài khoản Muse4AI."),
     l("Independent project, not affiliated with Meta or Muse. You are responsible for following Muse's terms.", "Dự án độc lập, không liên kết với Meta hay Muse. Bạn tự chịu trách nhiệm tuân theo điều khoản của Muse."),
   ],
   honestLink: l("Read the full disclaimer", "Đọc miễn trừ đầy đủ"),
@@ -573,10 +572,10 @@ export const DOWNLOAD = {
 };
 
 export const ABOUT = {
-  h1: l("Made by Andrew Babo", "Made by Andrew Babo"),
+  h1: l("About Muse4AI", "Giới thiệu Muse4AI"),
   lead: l(
-    "Muse4AI is a free, non-commercial portfolio project by Andrew Babo: an open-source desktop app that gives your Muse accounts lasting AI employees, and lets the AI agents people already use work with Muse in an orderly, visible way.",
-    "Muse4AI là dự án portfolio miễn phí, phi thương mại của Andrew Babo: một app máy tính mã nguồn mở cho các tài khoản Muse của bạn những nhân viên AI bền lâu, và để các AI agent mọi người đang dùng làm việc với Muse một cách có trật tự, dễ theo dõi.",
+    "Muse4AI is a free, non-commercial open-source desktop app. It gives your Muse accounts lasting AI employees and lets connected agents work with Muse through a queue you can follow.",
+    "Muse4AI là ứng dụng máy tính mã nguồn mở miễn phí, phi thương mại. Ứng dụng giúp tài khoản Muse của bạn duy trì hồ sơ nhân viên AI và cho phép agent đã kết nối làm việc với Muse qua hàng chờ bạn có thể theo dõi.",
   ),
   vision: l("The idea behind 2.0: a one-person company", "Ý tưởng phía sau bản 2.0: công ty một người"),
   visionBody: [
@@ -615,8 +614,8 @@ export const LEGAL = {
       {
         title: l("An independent project", "Một dự án độc lập"),
         body: l(
-          "Muse4AI is an independent, non-commercial project by Andrew Babo. It is not affiliated with, sponsored by or approved by Meta Platforms, Muse, or any AI agent maker named on this site.",
-          "Muse4AI là dự án độc lập, phi thương mại của Andrew Babo. Dự án không liên kết, không được tài trợ và không được Meta Platforms, Muse hay bất kỳ hãng AI agent nào nêu trên trang này phê duyệt.",
+          "Muse4AI is an independent, non-commercial project. It is not affiliated with, sponsored by or approved by Meta Platforms, Muse, or any AI agent maker named on this site.",
+          "Muse4AI là dự án độc lập, phi thương mại. Dự án không liên kết, không được tài trợ và không được Meta Platforms, Muse hay bất kỳ hãng AI agent nào nêu trên trang này phê duyệt.",
         ),
       },
       {
@@ -662,8 +661,8 @@ export const LEGAL = {
       {
         title: l("The Muse4AI app", "App Muse4AI"),
         body: l(
-          `The app stores everything on your PC, in ${FACTS.dataDir} and your library folder. It has no Muse4AI account and sends no data to Andrew Babo. It talks to Muse through the proxy you set, and to your agents only through the API you turn on.`,
-          `App lưu mọi thứ trên máy bạn, ở ${FACTS.dataDir} và thư mục thư viện. App không có tài khoản Muse4AI và không gửi dữ liệu cho Andrew Babo. App nói chuyện với Muse qua proxy bạn đặt, và với agent chỉ qua API bạn bật.`,
+          `The app stores data on your PC, in ${FACTS.dataDir} and your library folder. It has no Muse4AI account. It talks to Muse through the proxy you set, and to your agents only through the API you turn on.`,
+          `App lưu dữ liệu trên máy bạn, ở ${FACTS.dataDir} và thư mục thư viện. App không có tài khoản Muse4AI. App nói chuyện với Muse qua proxy bạn đặt, và với agent chỉ qua API bạn bật.`,
         ),
       },
       {
