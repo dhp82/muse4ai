@@ -443,7 +443,7 @@ export function Composer({ centered = false }: { centered?: boolean }) {
               disabled={!!blockReason || sending}
               aria-label={blockReason ? t("Gửi — {blockReason}", { blockReason }) : t("Gửi (Enter)")}
               title={blockReason ?? t("Gửi (Enter)")}
-              className="flex size-12 items-center justify-center rounded-full bg-ink text-on-ink shadow-lg transition-transform duration-150 hover:scale-[1.03] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:scale-100"
+              className="flex size-12 items-center justify-center rounded-full bg-action text-on-ink shadow-lg transition-transform duration-150 hover:scale-[1.03] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:scale-100"
             >
               {sending ? <Loader2 className="size-5 animate-spin" /> : <ArrowUp className="size-5" strokeWidth={2.4} />}
             </button>

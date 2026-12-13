@@ -66,7 +66,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
                 className={cx(
                   "relative flex h-11 items-center gap-3 rounded-[14px] text-base transition-colors duration-150",
                   collapsed ? "w-11 justify-center" : "w-full px-3.5",
-                  on ? "bg-surface font-semibold text-ink shadow-sm" : "text-ink-2 hover:bg-surface/60 hover:text-ink",
+                  on ? "bg-surface font-semibold text-ink shadow-sm dark:bg-accent-soft dark:text-accent-ink" : "text-ink-2 hover:bg-surface/60 hover:text-ink",
                 )}
               >
                 <Icon className="size-[19px] shrink-0" aria-hidden />

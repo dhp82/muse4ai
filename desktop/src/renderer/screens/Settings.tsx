@@ -52,7 +52,7 @@ export function Settings() {
           <ul className="flex flex-col gap-1">
             {TABS.map((item) => (
               <li key={item.key}>
-                <button type="button" aria-current={tab === item.key ? "page" : undefined} onClick={() => navigate(`/settings/${item.key}`)} className={cx("flex h-10 w-full items-center gap-2.5 rounded-[12px] px-3 text-base", tab === item.key ? "bg-surface font-semibold text-ink shadow-sm" : "text-ink-2 hover:bg-surface/60 hover:text-ink")}>
+                <button type="button" aria-current={tab === item.key ? "page" : undefined} onClick={() => navigate(`/settings/${item.key}`)} className={cx("flex h-10 w-full items-center gap-2.5 rounded-[12px] px-3 text-base", tab === item.key ? "bg-surface font-semibold text-ink shadow-sm dark:bg-accent-soft dark:text-accent-ink" : "text-ink-2 hover:bg-surface/60 hover:text-ink")}>
                   <item.icon className="size-4" aria-hidden />
                   <span className="flex-1 text-left">{t(item.label)}</span>
                   {item.key === "about" && updateDot && <span className="size-2 rounded-full bg-accent" aria-label={t("Có bản mới")} />}
