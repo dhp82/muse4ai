@@ -6,7 +6,7 @@ export default defineConfig({
   resolve: { alias: { "@shared": path.resolve(import.meta.dirname, "src/shared"), "@content": path.resolve(import.meta.dirname, "../content") } },
   test: {
     environment: "node",
-    include: ["test/**/*.test.ts"],
+    include: ["test/**/*.test.{ts,mjs}"],
     setupFiles: ["test/setup-locale.ts"],
     testTimeout: 20000,
     pool: "forks",

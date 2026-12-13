@@ -137,6 +137,8 @@ Permissions build on each other: `read` (See status only) → `generate` (Create
 
 For machines: `GET /v1/openapi.json` on the running app, [llms.txt](https://muse4ai.andrewbabo.com/llms.txt) and the Skill in `agent-kit/`.
 
+The [Telegram bot](desktop/telegram/README.md) uses the local REST API to carry on private conversations and send back answers, images, videos, or employee task results.
+
 ## Teams you can build
 
 <img src="docs/assets/2.0/teams.en.jpg" alt="Five example teams — marketing, sales, engineering, creative studio, research and operations — and a card for a team of your own" width="100%" />
