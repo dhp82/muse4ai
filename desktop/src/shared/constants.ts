@@ -13,7 +13,6 @@ export const REF_MAX_PER_JOB = 50;
 export const REF_SOFT_MAX = 10;
 
 export const BATCH_MAX_JOBS = 1000; // R11
-export const LIBRARY_TRASH_MAX = 1000;
 export const REPEAT_MIN = 1;
 export const REPEAT_MAX = 4;
 

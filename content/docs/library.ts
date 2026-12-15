@@ -52,13 +52,6 @@ export const DOCS_LIBRARY: DocArticle[] = [
           vi: "Với ảnh, chọn Dùng làm ảnh tham chiếu. Kiểm tra ảnh đính kèm trong Studio, mô tả phần muốn đổi rồi mới gửi. Dùng lại sẽ tạo yêu cầu mới, không sửa tệp gốc.",
         },
       },
-      {
-        title: { en: "5. Select multiple works", vi: "5. Chọn nhiều tác phẩm" },
-        body: {
-          en: "Turn on Select multiple, then click the tiles you want. Select all loaded items or press Ctrl+A to select items the current filter has loaded. Use the selection toolbar to make videos from images or move files to the Trash.",
-          vi: "Bật Chọn nhiều rồi bấm các ô muốn chọn. Bấm Chọn tất cả mục đã tải hoặc nhấn Ctrl+A để chọn các mục đã tải theo bộ lọc hiện tại. Thanh thao tác cho phép tạo video từ ảnh hoặc chuyển tệp vào Thùng rác.",
-        },
-      },
     ],
     success: {
       en: "You can find a finished result, open its local file, and bring a saved image into Studio as a reference.",

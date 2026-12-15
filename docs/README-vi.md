@@ -137,8 +137,6 @@ Quyền tăng dần, mức sau gồm cả mức trước: `read` (Chỉ xem tìn
 
 Bản cho máy đọc: `GET /v1/openapi.json` trên app đang chạy, [llms.txt](https://muse4ai.andrewbabo.com/llms.txt) và bộ kỹ năng trong `agent-kit/`.
 
-[Bot Telegram](../desktop/telegram/README.md) dùng REST API cục bộ để trò chuyện trong chat riêng và trả câu trả lời, ảnh, video hoặc kết quả việc của nhân viên.
-
 ## Những đội bạn có thể dựng
 
 <img src="assets/2.0/teams.vi.jpg" alt="Năm đội ví dụ — marketing, bán hàng, kỹ thuật, studio sáng tạo, nghiên cứu và vận hành — cùng một ô cho đội của riêng bạn" width="100%" />

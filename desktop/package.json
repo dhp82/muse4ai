@@ -11,7 +11,6 @@
     "build:renderer": "vite build",
     "build": "npm run build:main && npm run build:renderer",
     "test": "vitest run",
-    "bot:telegram": "node telegram/bot.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "start": "electron .",
     "package:win": "npm run build && node scripts/package-win.mjs",

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BATCH_MAX_JOBS, LIBRARY_TRASH_MAX, REF_MAX_PER_JOB } from "./constants";
+import { REF_MAX_PER_JOB } from "./constants";
 
 // IPC contract (spec §4.6). The main process validates every payload with these schemas; unknown commands are rejected (AC-SEC-02).
 
@@ -88,7 +88,7 @@ export const COMMANDS = {
   "batch.delete": z.object({ id }),
   "batch.exportCsv": z.object({ id }),
   "batch.openFolder": z.object({ id }),
-  "batch.fromAssets": z.object({ assetIds: z.array(id).min(1).max(BATCH_MAX_JOBS) }),
+  "batch.fromAssets": z.object({ assetIds: z.array(id).min(1).max(1000) }),
 
   "reference.pick": z.object({}),
   "reference.addPath": z.object({ filePath: z.string().max(1000) }),
@@ -173,7 +173,7 @@ export const COMMANDS = {
   "library.reveal": z.object({ assetId: id }),
   "library.open": z.object({ assetId: id }),
   "library.copyFile": z.object({ assetId: id }),
-  "library.trash": z.object({ assetIds: z.array(id).min(1).max(LIBRARY_TRASH_MAX) }),
+  "library.trash": z.object({ assetIds: z.array(id).min(1).max(1000) }),
   "library.favorite": z.object({ assetId: id, value: z.boolean() }),
   "library.rescan": z.object({}),
   "library.get": z.object({ assetId: id }),
