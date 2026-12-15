@@ -129,6 +129,7 @@ export interface RowProps {
   narrow: boolean;
   height: number;
   top: number;
+  striped: boolean;
   /** This row's quick look is open (a boolean, so opening one preview re-renders two rows, not the whole list). */
   previewed: boolean;
   onOpen: (id: string) => void;
@@ -139,7 +140,7 @@ export interface RowProps {
 
 export const GRID = "grid-cols-[40px_140px_minmax(0,1fr)_150px_140px_64px_72px]";
 
-export const QueueRow = memo(function QueueRow({ job: j, account: acc, selected, narrow, height, top, previewed, onOpen, onToggle, onHover, onLeave }: RowProps) {
+export const QueueRow = memo(function QueueRow({ job: j, account: acc, selected, narrow, height, top, striped, previewed, onOpen, onToggle, onHover, onLeave }: RowProps) {
   const title = rowTitle(j);
   const who = acc?.alias ?? (j.accountPref === "auto" ? t("Tự động") : "—");
   return (
@@ -170,11 +171,16 @@ export const QueueRow = memo(function QueueRow({ job: j, account: acc, selected,
           onToggle(j.id);
         }
       }}
-      className={cx("absolute inset-x-0 cursor-default border-b border-line px-3 transition-colors duration-100 hover:bg-surface/70 focus:bg-surface/80 focus:outline-none", selected && "bg-accent-soft hover:bg-accent-soft", narrow ? "flex items-center gap-3" : `grid ${GRID} items-center`)}
+      className={cx(
+        "absolute inset-x-0 cursor-default border-b border-line px-3 transition-colors duration-100 focus:outline-none dark:focus-visible:ring-2 dark:focus-visible:ring-accent dark:focus-visible:ring-inset",
+        selected ? "bg-accent-soft hover:bg-accent-soft focus:bg-accent-soft dark:shadow-[inset_3px_0_0_var(--color-accent)]" : "hover:bg-surface/70 focus:bg-surface/80",
+        !selected && striped && "dark:bg-surface/45 dark:hover:bg-surface/70 dark:focus:bg-surface/80",
+        narrow ? "flex items-center gap-3" : `grid ${GRID} items-center`,
+      )}
       style={{ top, height }}
     >
       <span onClick={(e) => e.stopPropagation()} className="flex items-center">
-        <input type="checkbox" aria-label={t("Chọn lượt")} checked={selected} onChange={(e) => onToggle(j.id, e.target.checked)} className="size-4 accent-[var(--color-ink)]" />
+        <input type="checkbox" aria-label={t("Chọn lượt")} checked={selected} onChange={(e) => onToggle(j.id, e.target.checked)} className="size-4 accent-[var(--color-action)]" />
       </span>
       <QueueTile job={j} className={narrow ? "h-[60px] w-[106px]" : "h-[72px] w-[128px]"} />
       {narrow ? (

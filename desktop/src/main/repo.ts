@@ -234,6 +234,10 @@ const ACCOUNT_SELECT = `SELECT a.*, s.enabled AS v_enabled, s.status AS v_status
 
 export type JobRow = Job & JobExtra;
 
+// Queue visibility is local presentation metadata. Keeping it out of the job record preserves older readers.
+const QUEUE_REMOVED_PREFIX = "queue.removed.";
+const QUEUE_VISIBLE = `NOT EXISTS (SELECT 1 FROM meta WHERE key = '${QUEUE_REMOVED_PREFIX}' || jobs.id)`;
+
 export class Repo {
   private rev = 0;
   constructor(public db: Database) {
@@ -624,8 +628,34 @@ export class Repo {
     return r ? this.mapJob(r) : null;
   }
   updateJob(id: string, patch: Partial<JobRow>, now: number): JobRow {
-    this.patch("jobs", { ...JOB_COLS, updatedAt: "updated_at" }, id, { ...patch, updatedAt: now } as Record<string, unknown>);
-    return this.getJob(id)!;
+    const update = () => {
+      this.patch("jobs", { ...JOB_COLS, updatedAt: "updated_at" }, id, { ...patch, updatedAt: now } as Record<string, unknown>);
+      return this.getJob(id)!;
+    };
+    // Retrying a terminal job moves it back to queued and makes it visible again.
+    if (patch.state === "queued" && this.isRemovedFromQueue(id)) {
+      return this.tx(() => {
+        this.db.prepare("DELETE FROM meta WHERE key = ?").run(QUEUE_REMOVED_PREFIX + id);
+        return update();
+      });
+    }
+    return update();
+  }
+
+  isRemovedFromQueue(id: string): boolean {
+    return this.getMeta(QUEUE_REMOVED_PREFIX + id) !== null;
+  }
+
+  removeFromQueue(ids: readonly string[]): number {
+    const statement = this.db.prepare(`
+      INSERT OR IGNORE INTO meta (key, value)
+      SELECT ? || id, '1' FROM jobs WHERE id = ? AND state IN (${[...TERMINAL].map(() => "?").join(",")})
+    `);
+    return this.tx(() => {
+      let removed = 0;
+      for (const id of new Set(ids)) removed += Number(statement.run(QUEUE_REMOVED_PREFIX, id, ...TERMINAL).changes);
+      return removed;
+    });
   }
   jobsByClientRequest(clientRequestId: string): JobRow[] {
     return (this.db.prepare("SELECT * FROM jobs WHERE client_request_id=? ORDER BY seq").all(clientRequestId) as Row[]).map(this.mapJob);
@@ -653,6 +683,7 @@ export class Repo {
   queryJobs(f: JobFilter): Page<JobRow> {
     const where: string[] = [];
     const args: unknown[] = [];
+    if (f.queueOnly) where.push(QUEUE_VISIBLE);
     if (f.states?.length) {
       where.push(`state IN (${f.states.map(() => "?").join(",")})`);
       args.push(...f.states);
@@ -695,9 +726,10 @@ export class Repo {
     return { items, nextCursor: more ? items[items.length - 1].seq : null, total };
   }
   /** Counts per state for the queue filter pills (S04). */
-  stateCounts(batchId?: string | null, search?: string): Record<JobState, number> & { all: number; chat: number } {
+  stateCounts(batchId?: string | null, search?: string, queueOnly?: boolean): Record<JobState, number> & { all: number; chat: number } {
     const where: string[] = [];
     const args: unknown[] = [];
+    if (queueOnly) where.push(QUEUE_VISIBLE);
     if (batchId) {
       where.push("batch_id=?");
       args.push(batchId);
@@ -730,7 +762,7 @@ export class Repo {
     }).c;
   }
   countFailedUnseen(): number {
-    return (this.db.prepare("SELECT COUNT(*) c FROM jobs WHERE state='failed' AND seen=0").get() as { c: number }).c;
+    return (this.db.prepare(`SELECT COUNT(*) c FROM jobs WHERE state='failed' AND seen=0 AND ${QUEUE_VISIBLE}`).get() as { c: number }).c;
   }
   markFailedSeen(): void {
     this.db.prepare("UPDATE jobs SET seen=1 WHERE state='failed' AND seen=0").run();

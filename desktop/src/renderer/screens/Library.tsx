@@ -1,6 +1,7 @@
 import { museExtendEligibility } from "@shared/museExtend";
+import { BATCH_MAX_JOBS, LIBRARY_TRASH_MAX } from "@shared/constants";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { AlertTriangle, ArrowRightToLine, ChevronLeft, ChevronRight, Copy, ExternalLink, Film, FolderOpen, Heart, Image as ImageIcon, Images, Layers, Play, RefreshCw, Search, Trash2, Wand2, X } from "lucide-react";
+import { AlertTriangle, ArrowRightToLine, ChevronLeft, ChevronRight, Copy, ExternalLink, Film, FolderOpen, Heart, Image as ImageIcon, Images, Layers, ListChecks, Play, RefreshCw, Search, Trash2, Wand2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatBytes, formatDateTime, formatElapsed, formatNumber, formatTime } from "@shared/format";
@@ -34,7 +35,9 @@ export function Library() {
   const [loading, setLoading] = useState(true);
   const [facets, setFacets] = useState<{ batches: { id: string; name: string }[]; accounts: string[] }>({ batches: [], accounts: [] });
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selectMode, setSelectMode] = useState(false);
   const [confirmTrash, setConfirmTrash] = useState<string[] | null>(null);
+  const [trashing, setTrashing] = useState(false);
   const [rescanning, setRescanning] = useState(false);
   const req = useRef(0);
   const parent = useRef<HTMLDivElement | null>(null);
@@ -42,6 +45,7 @@ export function Library() {
   const width = useWindowWidth();
   const batches = useUi((s) => s.snap?.batches ?? []);
   const caps = useUi((s) => s.snap?.capabilities);
+  const lightbox = useUi((s) => s.lightbox);
 
   useEffect(() => {
     Object.assign(memory, { kind, batchId, account, fav, search });
@@ -104,16 +108,34 @@ export function Library() {
     [matches],
   );
 
+  const ids = useMemo(() => items.map((x) => x.id), [items]);
+  const availableIds = useMemo(() => new Set(ids), [ids]);
+  const selAssets = items.filter((a) => selected.has(a.id));
+  const selectedIds = [...selected].filter((id) => availableIds.has(id));
+  const selecting = selectMode || selectedIds.length > 0;
+  const allSelected = ids.length > 0 && selectedIds.length === ids.length;
+  useEffect(() => {
+    setSelected((prev) => {
+      const remaining = [...prev].filter((id) => availableIds.has(id));
+      return remaining.length === prev.size ? prev : new Set(remaining);
+    });
+  }, [availableIds]);
+
   useHotkey((e) => {
-    const tag = (e.target as HTMLElement)?.tagName;
+    const target = e.target as HTMLElement | null;
+    const tag = target?.tagName;
+    const editing = tag === "INPUT" || tag === "TEXTAREA" || target?.isContentEditable;
     if (e.ctrlKey && e.key.toLowerCase() === "f") {
       e.preventDefault();
       searchRef.current?.focus();
-    } else if (e.key === "Delete" && selected.size && tag !== "INPUT" && tag !== "TEXTAREA") {
-      setConfirmTrash([...selected]);
-    } else if (e.key === " " && selected.size === 1 && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "BUTTON") {
+    } else if (selecting && !lightbox && !confirmTrash && !editing && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") {
       e.preventDefault();
-      setState({ lightbox: { assetId: [...selected][0], ids: items.map((x) => x.id) } });
+      setSelected(new Set(ids));
+    } else if (!lightbox && !confirmTrash && e.key === "Delete" && selectedIds.length && !editing) {
+      setConfirmTrash(selectedIds);
+    } else if (!lightbox && !confirmTrash && e.key === " " && selectedIds.length === 1 && !editing && tag !== "BUTTON") {
+      e.preventDefault();
+      setState({ lightbox: { assetId: selectedIds[0], ids } });
     }
   });
 
@@ -129,22 +151,19 @@ export function Library() {
     if (last && last.index >= rowCount - 6 && cursor !== null && !loading) void load(true, cursor);
   }, [vRows, rowCount, cursor, loading, load]);
 
-  const ids = items.map((x) => x.id);
-  const selAssets = items.filter((a) => selected.has(a.id));
   const allImages = selAssets.length > 0 && selAssets.every((a) => a.kind === "image" && !a.missing);
   // AC-LIB-06: say exactly what to change instead of a silent disabled button.
-  const videoBlock = selAssets.some((a) => a.kind === "video") ? t("Bỏ chọn video") : selAssets.some((a) => a.missing) ? t("Bỏ chọn tệp không còn trên máy") : caps && !caps["video.reference"] ? t("Muse chưa hỗ trợ video từ ảnh") : null;
+  const videoBlock = selAssets.some((a) => a.kind === "video") ? t("Bỏ chọn video") : selAssets.some((a) => a.missing) ? t("Bỏ chọn tệp không còn trên máy") : selAssets.length > BATCH_MAX_JOBS ? t("Chọn tối đa {count} ảnh để tạo video", { count: formatNumber(BATCH_MAX_JOBS) }) : caps && !caps["video.reference"] ? t("Muse chưa hỗ trợ video từ ảnh") : null;
   const videoFromImages = async () => {
-    const b = await call<Batch>("batch.fromAssets", { assetIds: [...selected] }).catch(() => null);
+    const b = await call<Batch>("batch.fromAssets", { assetIds: selectedIds }).catch(() => null);
     if (b) navigate(`/batch/${b.id}`);
   };
   const toggle = (id: string, e?: React.MouseEvent) => {
     setSelected((s) => {
       const n = new Set(s);
-      if (e?.shiftKey && s.size) {
-        const lastId = [...s][s.size - 1];
-        const a = ids.indexOf(lastId);
-        const b = ids.indexOf(id);
+      const a = e?.shiftKey ? ids.indexOf([...s].at(-1) ?? "") : -1;
+      const b = a >= 0 ? ids.indexOf(id) : -1;
+      if (a >= 0 && b >= 0) {
         for (let i = Math.min(a, b); i <= Math.max(a, b); i++) n.add(ids[i]);
       } else if (n.has(id)) n.delete(id);
       else n.add(id);
@@ -152,25 +171,62 @@ export function Library() {
     });
   };
 
+  const trashSelected = async () => {
+    if (!confirmTrash || trashing) return;
+    setTrashing(true);
+    let trashed = 0;
+    let failed = 0;
+    for (let start = 0; start < confirmTrash.length; start += LIBRARY_TRASH_MAX) {
+      const assetIds = confirmTrash.slice(start, start + LIBRARY_TRASH_MAX);
+      const result = await call<{ trashed: number; failed: number }>("library.trash", { assetIds }, { quiet: true }).catch(() => null);
+      trashed += result?.trashed ?? 0;
+      failed += result?.failed ?? assetIds.length;
+    }
+    setTrashing(false);
+    setConfirmTrash(null);
+    if (!failed) setSelected(new Set());
+    pushToast({ tone: failed ? "attention" : "ok", title: t("Đã chuyển {trashed} tệp vào Thùng rác{value}", { trashed, value: failed ? t(" · {failed} lỗi", { failed }) : "" }) }, 3500);
+  };
+
   return (
     <div className="flex h-full flex-col px-8 pt-6">
       <SectionTitle
         sub={t("{total} tác phẩm", { total: formatNumber(total) })}
         actions={
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={<RefreshCw className={cx("size-4", rescanning && "animate-spin")} />}
-            onClick={async () => {
-              setRescanning(true);
-              const r = await call<{ missing: number; restored: number }>("library.rescan").catch(() => null);
-              setRescanning(false);
-              if (r) pushToast({ tone: "ok", title: t("Đã quét lại thư viện"), body: t("{missing} tệp không còn · {restored} tệp tìm lại được", { missing: r.missing, restored: r.restored }) }, 4000);
-              void load(false, null);
-            }}
-          >
-            {t("Quét lại")}
-          </Button>
+          <>
+            <Button
+              size="sm"
+              variant={selecting ? "primary" : "secondary"}
+              icon={<ListChecks className="size-4" />}
+              disabled={!ids.length && !selecting}
+              aria-pressed={selecting}
+              onClick={() => {
+                setSelectMode(!selecting);
+                if (selecting) setSelected(new Set());
+              }}
+            >
+              {t("Chọn nhiều")}
+            </Button>
+            {selecting && (
+              <Button size="sm" disabled={!ids.length} onClick={() => setSelected(new Set(allSelected ? [] : ids))}>
+                {allSelected ? t("Bỏ chọn tất cả") : t("Chọn tất cả mục đã tải")}
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<RefreshCw className={cx("size-4", rescanning && "animate-spin")} />}
+              onClick={async () => {
+                setRescanning(true);
+                const r = await call<{ missing: number; restored: number }>("library.rescan").catch(() => null);
+                setRescanning(false);
+                if (r) pushToast({ tone: "ok", title: t("Đã quét lại thư viện"), body: t("{missing} tệp không còn · {restored} tệp tìm lại được", { missing: r.missing, restored: r.restored }) }, 4000);
+                void load(false, null);
+              }}
+            >
+              {t("Quét lại")}
+            </Button>
+          </>
         }
       >
         {t("Thư viện")}
@@ -233,7 +289,7 @@ export function Library() {
                   const sel = selected.has(a.id);
                   return (
                     <div key={a.id} className={cx("group relative overflow-hidden rounded-md bg-canvas-deep ring-1 transition-shadow", sel ? "ring-2 ring-accent" : "ring-line")} style={{ width: cell, height: cell }}>
-                      <button type="button" className="block size-full" onClick={(e) => (e.ctrlKey || e.shiftKey || selected.size ? toggle(a.id, e) : setState({ lightbox: { assetId: a.id, ids } }))} aria-label={`${a.kind === "video" ? "Video" : t("Ảnh")}: ${a.prompt.slice(0, 80)}`}>
+                      <button type="button" className="block size-full" onClick={(e) => (e.ctrlKey || e.metaKey || e.shiftKey || selecting ? toggle(a.id, e) : setState({ lightbox: { assetId: a.id, ids } }))} aria-pressed={selecting ? sel : undefined} aria-label={`${a.kind === "video" ? "Video" : t("Ảnh")}: ${a.prompt.slice(0, 80)}`}>
                         {a.missing ? (
                           <span className="flex size-full flex-col items-center justify-center gap-2 text-sm text-ink-2">
                             <AlertTriangle className="size-5 text-attention-ink" />{" "}{t("Không tìm thấy file")}
@@ -253,7 +309,7 @@ export function Library() {
                           <Layers className="size-3" aria-hidden />{" "}{t("Chuỗi · {chainCount} bản", { chainCount: formatNumber(a.chainCount ?? 1) })}
                         </span>
                       )}
-                      <label className={cx("absolute left-2 top-2 flex size-6 items-center justify-center rounded-full bg-surface/90 shadow transition-opacity", sel || selected.size ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-within:opacity-100")}>
+                      <label className={cx("absolute left-2 top-2 flex size-6 items-center justify-center rounded-full bg-surface/90 shadow transition-opacity", selecting ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-within:opacity-100")}>
                         <input type="checkbox" checked={sel} onChange={() => toggle(a.id)} aria-label={t("Chọn")} className="size-3.5 accent-[var(--color-accent)]" />
                       </label>
                     </div>
@@ -269,9 +325,9 @@ export function Library() {
           </div>
         )}
       </div>
-      {selected.size > 0 && (
+      {selectedIds.length > 0 && (
         <div className="glass-strong fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2" role="toolbar" aria-label={t("Thao tác đã chọn")}>
-          <span className="whitespace-nowrap px-1 text-sm font-medium text-ink">{t("Đã chọn {selectedCount}", { selectedCount: formatNumber(selected.size) })}</span>
+          <span className="whitespace-nowrap px-1 text-sm font-medium text-ink">{t("Đã chọn {selectedCount}", { selectedCount: formatNumber(selectedIds.length) })}</span>
           <Button size="sm" icon={<Film className="size-4" />} disabled={!allImages || !!videoBlock} aria-describedby={videoBlock ? "lib-video-block" : undefined} title={videoBlock ?? t("Mở lô nháp, mỗi ảnh một dòng")} onClick={() => void videoFromImages()}>
             {t("Tạo video")}
           </Button>
@@ -280,7 +336,7 @@ export function Library() {
               {videoBlock}
             </span>
           )}
-          <Button size="sm" icon={<Trash2 className="size-4" />} onClick={() => setConfirmTrash([...selected])}>
+          <Button size="sm" icon={<Trash2 className="size-4" />} onClick={() => setConfirmTrash(selectedIds)}>
             {t("Thùng rác")}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
@@ -294,14 +350,10 @@ export function Library() {
         body={IS_LINUX ? t("Tệp được chuyển vào Thùng rác của máy, anh vẫn khôi phục được từ đó.") : t("Tệp được chuyển vào Thùng rác của Windows, anh vẫn khôi phục được từ đó.")}
         confirmLabel={t("Chuyển vào Thùng rác")}
         danger
+        safeFocus
+        busy={trashing}
         onCancel={() => setConfirmTrash(null)}
-        onConfirm={async () => {
-          const list = confirmTrash ?? [];
-          setConfirmTrash(null);
-          const r = await call<{ trashed: number; failed: number }>("library.trash", { assetIds: list }).catch(() => null);
-          if (r) pushToast({ tone: r.failed ? "attention" : "ok", title: t("Đã chuyển {trashed} tệp vào Thùng rác{value}", { trashed: r.trashed, value: r.failed ? t(" · {failed} lỗi", { failed: r.failed }) : "" }) }, 3500);
-          setSelected(new Set());
-        }}
+        onConfirm={() => void trashSelected()}
       />
     </div>
   );

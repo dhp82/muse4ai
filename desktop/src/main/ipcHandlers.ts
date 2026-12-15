@@ -215,6 +215,8 @@ export class IpcDispatcher {
       }
       case "job.cancel":
         return c.cancelJob(a.jobId);
+      case "job.removeFromQueue":
+        return c.removeFromQueue(a.jobIds as string[]);
       case "job.retry":
         return c.retryJob(a.jobId);
       case "job.retryNow":
@@ -234,7 +236,7 @@ export class IpcDispatcher {
         return { ...page, items: page.items.map((j) => ({ ...publicJob(j), assets: assets.get(j.id) ?? [] })) };
       }
       case "job.stateCounts":
-        return c.repo.stateCounts((a.batchId as string | null | undefined) ?? undefined, a.search as string | undefined);
+        return c.repo.stateCounts((a.batchId as string | null | undefined) ?? undefined, a.search as string | undefined, a.queueOnly === true);
       case "job.markFailedSeen":
         c.markFailedSeen();
         return null;

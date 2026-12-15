@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { REF_MAX_PER_JOB } from "./constants";
+import { BATCH_MAX_JOBS, LIBRARY_TRASH_MAX, REF_MAX_PER_JOB } from "./constants";
 
 // IPC contract (spec §4.6). The main process validates every payload with these schemas; unknown commands are rejected (AC-SEC-02).
 
@@ -54,6 +54,7 @@ export const COMMANDS = {
     site: site.optional(),
   }),
   "job.cancel": z.object({ jobId: id }),
+  "job.removeFromQueue": z.object({ jobIds: z.array(id).min(1).max(10_000) }),
   "job.retry": z.object({ jobId: id }),
   "job.retryNow": z.object({ jobId: id }),
   "job.prioritize": z.object({ jobId: id }),
@@ -61,6 +62,7 @@ export const COMMANDS = {
   "job.resolveReview": z.object({ jobId: id, resolution: z.enum(["import", "resend", "dismiss"]) }),
   "job.get": z.object({ jobId: id }),
   "job.query": z.object({
+    queueOnly: z.boolean().optional(),
     states: z.array(jobState).optional(),
     chainId: z.string().max(100).optional(),
     batchId: z.string().max(100).nullable().optional(),
@@ -73,7 +75,7 @@ export const COMMANDS = {
     order: z.enum(["asc", "desc"]).optional(),
   }),
   "job.markFailedSeen": z.object({}),
-  "job.stateCounts": z.object({ batchId: z.string().max(100).nullable().optional(), search: z.string().max(500).optional() }),
+  "job.stateCounts": z.object({ batchId: z.string().max(100).nullable().optional(), search: z.string().max(500).optional(), queueOnly: z.boolean().optional() }),
 
   "batch.parse": z.object({ text: z.string().max(5_000_000), fileName: z.string().max(300).optional(), baseDir: z.string().max(1000).optional(), defaults: z.object({ kind, mode, repeat: z.number().int().min(1).max(4) }) }),
   "batch.pickFile": z.object({}),
@@ -86,7 +88,7 @@ export const COMMANDS = {
   "batch.delete": z.object({ id }),
   "batch.exportCsv": z.object({ id }),
   "batch.openFolder": z.object({ id }),
-  "batch.fromAssets": z.object({ assetIds: z.array(id).min(1).max(1000) }),
+  "batch.fromAssets": z.object({ assetIds: z.array(id).min(1).max(BATCH_MAX_JOBS) }),
 
   "reference.pick": z.object({}),
   "reference.addPath": z.object({ filePath: z.string().max(1000) }),
@@ -171,7 +173,7 @@ export const COMMANDS = {
   "library.reveal": z.object({ assetId: id }),
   "library.open": z.object({ assetId: id }),
   "library.copyFile": z.object({ assetId: id }),
-  "library.trash": z.object({ assetIds: z.array(id).min(1).max(1000) }),
+  "library.trash": z.object({ assetIds: z.array(id).min(1).max(LIBRARY_TRASH_MAX) }),
   "library.favorite": z.object({ assetId: id, value: z.boolean() }),
   "library.rescan": z.object({}),
   "library.get": z.object({ assetId: id }),

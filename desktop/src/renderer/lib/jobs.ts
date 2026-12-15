@@ -71,11 +71,13 @@ export function useJobList(
   useEffect(
     () =>
       onEntity((type, payload) => {
-        if (type === "job") {
-          const j = payload as Job;
+        if (type === "queue.removed" && filterRef.current.queueOnly) {
+          void load(false, null);
+        } else if (type === "job") {
+          const j = payload as Job & { removedFromQueue?: boolean };
           setItems((prev) => {
             const i = prev.findIndex((x) => x.id === j.id);
-            const ok = matchRef.current(j);
+            const ok = !(filterRef.current.queueOnly && j.removedFromQueue) && matchRef.current(j);
             if (i >= 0) {
               if (!ok) {
                 setTotal((prev) => Math.max(0, prev - 1));
@@ -103,7 +105,7 @@ export function useJobList(
           });
         }
       }),
-    [order],
+    [load, order],
   );
 
   return {

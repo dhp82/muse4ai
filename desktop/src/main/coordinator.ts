@@ -554,7 +554,8 @@ export class Coordinator {
 
   private emitJob(j: JobRow | null | undefined): void {
     if (!j) return;
-    this.d.emit("job", publicJob(j));
+    const job = publicJob(j);
+    this.d.emit("job", TERMINAL.has(j.state) && this.repo.isRemovedFromQueue(j.id) ? { ...job, removedFromQueue: true } : job);
     this.tell("job", () => this.d.jobChanged?.(j));
   }
 
@@ -2013,6 +2014,15 @@ export class Coordinator {
     this.emitJob(out);
     this.requestSchedule();
     return out;
+  }
+
+  removeFromQueue(ids: string[]): { removed: number } {
+    const removed = this.repo.removeFromQueue(ids);
+    if (removed) {
+      this.d.emit("queue.removed", null);
+      this.emitCounts();
+    }
+    return { removed };
   }
 
   changeAccount(jobId: string, accountPref: string): JobRow {

@@ -274,7 +274,7 @@ export function Composer({ centered = false }: { centered?: boolean }) {
           </button>
         </div>
       )}
-      <div className="glass rounded-[28px] px-4 pb-3 pt-3 transition-shadow focus-within:shadow-[0_0_0_2px_rgb(from_var(--color-accent)_r_g_b/0.55),var(--shadow-float)]">
+      <div className="glass rounded-[28px] px-4 pb-3 pt-3 transition-shadow focus-within:shadow-[0_0_0_2px_rgb(from_var(--color-accent)_r_g_b/0.55),var(--shadow-float)] dark:border-accent/30">
         {conv && (
           <div className="mb-2 flex items-center gap-2 px-1">
             <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-accent-soft py-1 pl-3 pr-1 text-sm font-medium text-accent-ink">
@@ -443,7 +443,7 @@ export function Composer({ centered = false }: { centered?: boolean }) {
               disabled={!!blockReason || sending}
               aria-label={blockReason ? t("Gửi — {blockReason}", { blockReason }) : t("Gửi (Enter)")}
               title={blockReason ?? t("Gửi (Enter)")}
-              className="flex size-12 items-center justify-center rounded-full bg-action text-on-ink shadow-lg transition-transform duration-150 hover:scale-[1.03] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:scale-100"
+              className="flex size-12 items-center justify-center rounded-full bg-action text-on-action shadow-lg transition-transform duration-150 hover:scale-[1.03] active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:scale-100"
             >
               {sending ? <Loader2 className="size-5 animate-spin" /> : <ArrowUp className="size-5" strokeWidth={2.4} />}
             </button>

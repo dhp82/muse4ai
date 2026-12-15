@@ -145,7 +145,7 @@ function AccountCard({ account: a, proxy, sharedWith, highlight, onRename, onPro
   const qv = quotaView(a.quota, Date.now());
   const quotaChip = a.state !== "limit_reached" && !qv.stale ? QUOTA_TIER_CHIP[qv.tier] : undefined;
   return (
-    <article className={cx("glass-card flex flex-col gap-4 rounded-lg p-5 transition-shadow", highlight && "ring-2 ring-accent")} aria-label={`${a.alias} — ${st.label}`}>
+    <article className={cx("glass-card flex flex-col gap-4 rounded-lg p-5 transition-shadow dark:border-line-strong", highlight && "ring-2 ring-accent")} aria-label={`${a.alias} — ${st.label}`}>
       <header className="flex items-start gap-4">
         <Avatar account={a} size={64} />
         <div className="min-w-0 flex-1">
@@ -198,7 +198,7 @@ function AccountCard({ account: a, proxy, sharedWith, highlight, onRename, onPro
         />
       </header>
       <dl className="grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded-[12px] bg-ink/4 px-3 py-2">
+        <div className="rounded-[12px] bg-ink/4 px-3 py-2 dark:bg-canvas-deep/65">
           <dt className="text-xs text-ink-2">Proxy</dt>
           <dd className="mt-0.5 flex items-center gap-1.5 truncate text-ink">
             {proxy ? (
@@ -218,7 +218,7 @@ function AccountCard({ account: a, proxy, sharedWith, highlight, onRename, onPro
           )}
           {ip && <dd className="mt-0.5 font-mono text-xs text-ink-2">{t("IP ra {ip}", { ip })}</dd>}
         </div>
-        <div className="rounded-[12px] bg-ink/4 px-3 py-2">
+        <div className="rounded-[12px] bg-ink/4 px-3 py-2 dark:bg-canvas-deep/65">
           <dt className="text-xs text-ink-2">{t("Hôm nay")}</dt>
           <dd className="mt-0.5 text-ink">{t("{todayCount} lượt", { todayCount: formatNumber(a.todayCount) })}</dd>
         </div>

@@ -604,6 +604,7 @@ export interface Snapshot {
 }
 
 export interface JobFilter {
+  queueOnly?: boolean;
   states?: JobState[];
   chainId?: string;
   batchId?: string | null;

@@ -1,13 +1,13 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowRightToLine, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { allowedActions } from "@shared/jobMachine";
+import { allowedActions, TERMINAL } from "@shared/jobMachine";
 import { isTaskTurnRequest } from "@shared/employee/tasks";
 import { formatNumber } from "@shared/format";
 import type { Account, Job, JobKind, JobState } from "@shared/types";
 import { Confirm } from "../components/Overlay";
 import { Button, Empty, SectionTitle, Spinner } from "../components/ui";
-import { call } from "../lib/api";
+import { act, call } from "../lib/api";
 import { useDebounced, useHotkey, useWindowWidth } from "../lib/hooks";
 import { useJobList } from "../lib/jobs";
 import { useRoute } from "../lib/router";
@@ -45,6 +45,8 @@ export function Queue() {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [removeIds, setRemoveIds] = useState<string[]>([]);
+  const [removing, setRemoving] = useState(false);
   const accounts = useUi((s) => s.snap?.accounts ?? []);
   const accById = useMemo(() => new Map(accounts.map((a) => [a.id, a] as [string, Account])), [accounts]);
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -69,7 +71,7 @@ export function Queue() {
   }, [initial]);
 
   const list = useJobList(
-    { states: f.states.length ? f.states : undefined, kind: f.kind, search: q || undefined, order: "desc" },
+    { queueOnly: true, states: f.states.length ? f.states : undefined, kind: f.kind, search: q || undefined, order: "desc" },
     {
       key: `${filter}|${q}`,
       matches: (j: Job) => (!f.states.length || f.states.includes(j.state)) && (!f.kind || j.kind === f.kind) && (!q || j.prompt.toLowerCase().includes(q.toLowerCase())),
@@ -81,10 +83,10 @@ export function Queue() {
   // Pill counts follow the event stream (debounced).
   useEffect(() => {
     let cur: ReturnType<typeof setTimeout> | null = null;
-    const refresh = () => void call<Record<string, number>>("job.stateCounts", { search: q || undefined }, { quiet: true }).then(setCounts, () => undefined);
+    const refresh = () => void call<Record<string, number>>("job.stateCounts", { queueOnly: true, search: q || undefined }, { quiet: true }).then(setCounts, () => undefined);
     refresh();
     const off = onEntity((type) => {
-      if (type !== "job") return;
+      if (type !== "job" && type !== "queue.removed") return;
       if (cur) clearTimeout(cur);
       cur = setTimeout(refresh, 400);
     });
@@ -198,6 +200,24 @@ export function Queue() {
   // A turn of an employee's task is never re-sent from here (AC-TSK-06): it is left out rather than refused one by one.
   const canRetry = selJobs.filter((j) => !isTaskTurnRequest(j.clientRequestId) && (allowedActions(j.state, { errorClass: j.errorClass }).includes("retry") || j.state === "cancelled"));
   const canPrio = selJobs.filter((j) => j.state === "queued");
+  const canRemove = selJobs.filter((j) => TERMINAL.has(j.state));
+
+  const remove = async () => {
+    setRemoving(true);
+    const result = await act<{ removed: number }>("job.removeFromQueue", { jobIds: removeIds });
+    setRemoving(false);
+    if (!result) return;
+    setRemoveIds([]);
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const id of removeIds) next.delete(id);
+      return next;
+    });
+    pushToast({
+      tone: result.removed === removeIds.length ? "ok" : "attention",
+      title: t("Đã xoá {removed}/{jobsCount} lượt khỏi Hàng chờ", { removed: formatNumber(result.removed), jobsCount: formatNumber(removeIds.length) }),
+    }, 3500);
+  };
 
   const bulk = async (cmd: string, jobs: Job[], label: string) => {
     let ok = 0;
@@ -229,10 +249,10 @@ export function Queue() {
                 setSelected(new Set());
                 if (parent.current) parent.current.scrollTop = 0;
               }}
-              className={cx("inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors", filter === x.key ? "bg-ink text-on-ink" : "glass-card text-ink hover:bg-surface")}
+              className={cx("inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors", filter === x.key ? "bg-action text-on-action" : "glass-card text-ink hover:bg-surface")}
             >
               {t(x.label)}
-              <span className={cx("rounded-full px-1.5 text-xs", filter === x.key ? "bg-on-ink/20" : x.key === "review" && countOf(x.key) ? "bg-attention-soft text-attention-ink" : "bg-ink/6 text-ink-2")}>{formatNumber(countOf(x.key))}</span>
+              <span className={cx("rounded-full px-1.5 text-xs", filter === x.key ? "bg-on-action/20" : x.key === "review" && countOf(x.key) ? "bg-attention-soft text-attention-ink" : "bg-ink/6 text-ink-2")}>{formatNumber(countOf(x.key))}</span>
             </button>
           ))}
         </div>
@@ -282,6 +302,11 @@ export function Queue() {
           <Button size="sm" disabled={!canPrio.length} onClick={() => void bulk("job.prioritize", canPrio, t("Đã ưu tiên"))}>
             {t("Ưu tiên ({canPrioCount})", { canPrioCount: canPrio.length })}
           </Button>
+          {canRemove.length > 0 && (
+            <Button size="sm" onClick={() => setRemoveIds(canRemove.map((j) => j.id))}>
+              {t("Xoá khỏi Hàng chờ ({count})", { count: formatNumber(canRemove.length) })}
+            </Button>
+          )}
           <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setSelected(new Set())}>
             {t("Bỏ chọn")}
           </Button>
@@ -289,14 +314,14 @@ export function Queue() {
       )}
       <div className="glass-card mb-5 mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg">
         {!narrow && (
-          <div className={cx("grid h-10 shrink-0 items-center border-b border-line px-3 text-xs font-medium text-ink-2", GRID)} role="row">
+          <div className={cx("grid h-10 shrink-0 items-center border-b border-line px-3 text-xs font-medium text-ink-2 dark:bg-surface/75 dark:font-semibold dark:text-ink", GRID)} role="row">
             <span>
               <input
                 type="checkbox"
                 aria-label={t("Chọn tất cả lượt đang hiện")}
                 checked={list.items.length > 0 && selected.size === list.items.length}
                 onChange={(e) => setSelected(e.target.checked ? new Set(list.items.map((j) => j.id)) : new Set())}
-                className="size-4 accent-[var(--color-ink)]"
+                className="size-4 accent-[var(--color-action)]"
               />
             </span>
             <span>{t("Kết quả")}</span>
@@ -350,6 +375,7 @@ export function Queue() {
                     narrow={narrow}
                     height={rowH}
                     top={vi.start}
+                    striped={vi.index % 2 === 1}
                     previewed={preview?.id === j.id}
                     onOpen={onOpen}
                     onToggle={onToggle}
@@ -383,6 +409,17 @@ export function Queue() {
           setConfirmCancel(false);
           void bulk("job.cancel", canCancel, t("Đã huỷ"));
         }}
+      />
+      <Confirm
+        open={removeIds.length > 0}
+        title={t("Xoá {count} lượt khỏi Hàng chờ?", { count: formatNumber(removeIds.length) })}
+        body={t("Chỉ các lượt đã kết thúc được xoá khỏi danh sách. Tệp kết quả vẫn nằm trong Thư viện.")}
+        confirmLabel={t("Xoá khỏi Hàng chờ")}
+        danger
+        safeFocus
+        busy={removing}
+        onCancel={() => setRemoveIds([])}
+        onConfirm={() => void remove()}
       />
     </div>
   );

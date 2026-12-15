@@ -665,7 +665,7 @@ async function boot(): Promise<void> {
   const startInactive = process.argv.includes("--show-inactive");
 
   function windowColors(theme: Settings["theme"]) {
-    return theme === "dark" ? { color: "#101116", symbolColor: "#F4F3FA" } : { color: "#F6F3EC", symbolColor: "#1C1A17" };
+    return theme === "dark" ? { color: "#0C1423", symbolColor: "#EDF4FF" } : { color: "#F6F3EC", symbolColor: "#1C1A17" };
   }
 
   function applyWindowTheme(theme: Settings["theme"]): void {

@@ -53,6 +53,13 @@ export const DOCS_QUEUE: DocArticle[] = [
           vi: "Không gửi lại lượt mang trạng thái Cần anh xem. App chưa chắc Muse đã nhận yêu cầu hay chưa. Kiểm tra lịch sử Muse và dùng Nhập từ lịch sử Muse nếu có kết quả phù hợp; thao tác này lấy kết quả, không tạo lượt mới.",
         },
       },
+      {
+        title: { en: "5. Remove finished jobs from Queue", vi: "5. Xoá lượt đã kết thúc khỏi Hàng chờ" },
+        body: {
+          en: "Select one or more ended jobs and choose Remove from Queue. Their files stay in Library. To remove a waiting job, cancel it first.",
+          vi: "Chọn một hoặc nhiều lượt đã kết thúc rồi bấm Xoá khỏi Hàng chờ. Tệp kết quả vẫn nằm trong Thư viện. Nếu lượt còn đang chờ, hãy huỷ lượt trước khi xoá.",
+        },
+      },
     ],
     success: {
       en: "You can identify the job's current state, open its result, and avoid duplicate submissions when delivery is uncertain.",
